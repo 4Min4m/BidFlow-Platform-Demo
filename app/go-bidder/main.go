@@ -9,7 +9,7 @@
 // A single incoming HTTP request therefore produces one OpenTelemetry trace
 // that spans two languages: a root span here in Go, a child HTTP span for
 // the outbound call, and a server span (plus a Redis span) in Ruby. That
-// cross-service, cross-language trace is the point of Project 3's Phase 2.
+// cross-service, cross-language trace is the point of the project.
 package main
 
 import (

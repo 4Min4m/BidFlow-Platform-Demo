@@ -2,11 +2,10 @@
 
 BidFlow is a small but real Internal Developer Platform: one Helm chart,
 driven entirely by `values.yaml`, deploys a **polyglot pair of services**
-(Go + Ruby) plus Redis, wires up autoscaling and health checks, and — as of
-Phase 2 — gives you one connected, cross-language trace for every request
-that flows through the system. It's built to demonstrate the platform
-engineering skills in the resume bullet it backs, not to be a real auction
-house.
+(Go + Ruby) plus Redis, wires up autoscaling and health checks, and gives
+you one connected, cross-language trace for every request that flows
+through the system. I built it to practice and show platform engineering
+end to end; it's not meant to be a real auction house.
 
 ## Architecture
 
@@ -20,7 +19,7 @@ house.
                      |   |  :8080   | context|  :4567         |  |
                      |   +----+-----+        +-------+--------+  |
                      |        |                       |          |
-                     |        | OTLP/HTTP             | redis-cli|
+                     |        | OTLP/HTTP             | SET + TTL|
                      |        v                       v          |
                      |   +-------------+        +-----------+   |
                      |   |   Jaeger    |        |   Redis    |   |
@@ -55,8 +54,8 @@ cross a language boundary, and Jaeger shows it.
 |---|---|
 | Self-service IDP on GKE Autopilot | `terraform/main.tf` (cluster + APIs), one Helm chart for both services |
 | Modular Helm charts (Ruby/Go polyglot) | `helm/templates/deployment.yaml` — a single `range` over `values.services` renders both languages; onboarding a third service is a values.yaml entry, not new YAML |
-| Compliant deployments under 3 minutes | `helm/templates/{networkpolicy,resourcequota,limitrange}.yaml` bake in non-root containers, dropped capabilities, default-deny NetworkPolicy, and resource guardrails so a team can't accidentally deploy something non-compliant |
-| End-to-end GitOps, immutable image tagging | `.github/workflows/deploy.yaml` — build → SHA-tag → push → `helm upgrade`, push-based (Project 1's EKS/HTTPBin platform demonstrates the pull-based/Argo CD alternative) |
+| Compliant-by-default deployments | `helm/templates/{networkpolicy,resourcequota,limitrange}.yaml` bake in non-root containers, dropped capabilities, default-deny NetworkPolicy, and resource guardrails so a team can't accidentally deploy something non-compliant |
+| End-to-end GitOps, immutable image tagging | `.github/workflows/deploy.yaml` — build → SHA-tag → push → `helm upgrade`, push-based (pull-based Argo CD is listed under Future Enhancements) |
 | Terraform | `terraform/main.tf` — GKE Autopilot, Artifact Registry, GCS backup bucket, Workload Identity Federation for keyless CI auth, Workload Identity for the backup CronJob |
 | Prometheus + HPA | `/metrics` on both services (Prometheus-scrape annotated), `helm/templates/hpa.yaml`, one per service |
 | Polyglot distributed tracing (OpenTelemetry + Jaeger) | `app/go-bidder` + `app/ruby-bidder` both instrumented; `helm/templates/jaeger.yaml` |
@@ -71,8 +70,8 @@ helm/            One chart, both services + Redis + Jaeger + guardrails
 terraform/       GKE Autopilot, Artifact Registry, GCS bucket, Workload
                  Identity Federation (CI) and Workload Identity (backups)
 scripts/parsing/ log_parser.py — offline Z-score prototype for bid anomalies
-transcripts/     Simulated cross-functional review notes that shaped the
-                 design decisions below (dev/platform/product "teammates")
+transcripts/     Design Q&A notes (dev/platform/product perspectives)
+                 that shaped the decisions below
 ```
 
 ## Run it locally (no GCP needed)
@@ -164,24 +163,24 @@ the Codespace itself.
 - **NetworkPolicy egress is intentionally a little permissive** (443/DNS
   open to any destination for the whole service group) rather than pinned
   to exact IP ranges for GCS/Jaeger — tightening that further is a natural
-  next exercise, called out in the study guide.
+  next step (see Future Enhancements).
 
 ## How I Created It
 
-I developed BidFlow over a focused stretch as preparation for a senior
-platform engineer role, starting with a simple Ruby Sinatra prototype to
-simulate auction bid flows (inspired by real-world transcripts on
-high-traffic GC tuning — see `transcripts/`). From there I layered in
+I developed BidFlow over a focused stretch as a hands-on platform
+engineering project, starting with a simple Ruby Sinatra prototype to
+simulate auction bid flows (with an eye on high-traffic GC tuning — see
+`transcripts/`). From there I layered in
 infrastructure using Terraform for GKE Autopilot, GitHub Actions for an
 end-to-end CI/CD pipeline, and Helm for templated, reusable manifests. Adding
 a second, Go-based service later wasn't a rewrite — it was one more entry in
 `values.yaml` and a new `app/` directory, which is exactly the point of a
 modular chart.
 
-To build collaboration skills, I simulated cross-team feedback by
-role-playing with AI as "teammates" (a developer, platform engineer, and
-product owner) — see the **Teammate Iterations** section below and the raw
-transcripts in `transcripts/`. Their hypothetical questions drove real
+To get cross-team feedback on a solo project, I used an AI assistant to
+play three "teammates" (a developer, a platform engineer, and a product
+owner) and reviewed the design with each — see **Teammate Iterations**
+below and the notes in `transcripts/`. Their questions drove real
 refinements, like the language-specific GC env vars and the A/B TTL
 experiment.
 
@@ -197,8 +196,8 @@ experiment.
   (30s vs 120s), with logs tagged by variant.
 - **Observability & Anomaly Detection** — `/metrics` on both services,
   structured JSON logs correlated to trace IDs, `scripts/parsing/log_parser.py`
-  as an offline Z-score prototype, and — as of Phase 2 — full distributed
-  tracing via OpenTelemetry + Jaeger.
+  as an offline Z-score prototype, and full distributed tracing via
+  OpenTelemetry + Jaeger.
 - **Data Resilience** — a dynamic 1Gi PVC backs Redis, with a CronJob doing
   RDB backups to GCS every 6 hours over Workload Identity (no keys).
 - **Compliance guardrails** — non-root containers, dropped Linux
@@ -213,9 +212,8 @@ experiment.
   `values.yaml` rendered by one shared Deployment template.
 - **Platform Teammate (Observability Stack)** — guidance on ELK/Prometheus
   and anomaly detection inspired the structured logs, `/metrics` endpoints,
-  and — extending the original idea — the OpenTelemetry/Jaeger work in
-  Phase 2, since trace correlation is the natural next step after
-  structured logs.
+  and — extending the original idea — the OpenTelemetry/Jaeger tracing,
+  since trace correlation is the natural next step after structured logs.
 - **Product Teammate (Experiment Priorities)** — focus on low-latency A/B
   for TTLs resulted in the env-driven variant logic in `ruby-bidder`.
 
@@ -238,8 +236,8 @@ Full transcripts: `transcripts/`.
 
 - Redis: StatefulSet with replicas=3 (or migrate to Memorystore) for HA
 - Swap Jaeger all-in-one for a managed/HA tracing backend
-- Migrate to Argo CD for pull-based sync (mirroring Project 1, for
-  comparison) or add progressive delivery (Flagger/Argo Rollouts)
+- Migrate to Argo CD for pull-based sync, or add progressive delivery
+  (Flagger/Argo Rollouts)
 - Tighten NetworkPolicy egress from "443 to anywhere" to explicit GCS/Jaeger
   CIDR ranges
 - Chaos testing (Litmus) against the Redis-unavailable degradation path

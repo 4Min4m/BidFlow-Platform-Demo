@@ -416,3 +416,14 @@ Desktop.ini
 
 # KDE
 .directory
+### Terraform ###
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
+
+### Go / Ruby ###
+app/go-bidder/go-bidder
+app/ruby-bidder/vendor/
+app/ruby-bidder/.bundle/

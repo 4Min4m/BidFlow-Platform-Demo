@@ -1,4 +1,4 @@
-Q : How can I customize the Helm deploy for Ruby vs. Go apps (e.g., different env vars for GC tuning like GOGC=100)? Any tips for integrating with Redis in a self-service way? Keep collaborative and ask questions back.
+Q : How can I customize the Helm deploy for Ruby vs. Go apps (e.g., different env vars for GC tuning like GOGC=100)? Any tips for integrating with Redis in a self-service way?
 
 A :
 Differentiating Helm deployments for Ruby vs. Go services makes sense, especially when you’re tuning runtime behavior like garbage collection or connection pooling.

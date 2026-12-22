@@ -221,7 +221,7 @@
 
   .diagram-note { margin-top: 14px; font-size: 0.9rem; color: var(--muted); }
 
-  /* ---------- Proof grid / placeholders ---------- */
+  /* ---------- Proof grid ---------- */
 
   .proof-intro { color: var(--muted); }
 
@@ -232,28 +232,6 @@
     gap: 16px;
   }
 
-  .placeholder {
-    border: 1px dashed var(--line-bright);
-    border-radius: var(--radius);
-    background: var(--panel);
-    min-height: 160px;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: flex-end;
-    padding: 14px;
-    color: var(--muted);
-  }
-
-  .placeholder .ph-icon {
-    color: var(--line-bright);
-    margin-bottom: auto;
-  }
-
-  .placeholder .ph-title { font-family: var(--mono); font-size: 0.82rem; color: var(--text); margin-bottom: 4px; }
-  .placeholder .ph-hint { font-size: 0.78rem; }
-
-  .placeholder.video { grid-column: 1 / -1; min-height: 220px; }
 
   .shot {
     margin: 0;
@@ -326,38 +304,38 @@
       <a class="btn primary" href="https://github.com/4Min4m/BidFlow-Platform-Demo" target="_blank" rel="noopener">View source →</a>
     </div>
 
-    <div class="waterfall" role="img" aria-label="Illustrative trace waterfall showing a request passing from go-bidder to ruby-bidder to Redis">
+    <div class="waterfall" role="img" aria-label="Trace waterfall of a real request: go-bidder handles it, forwards it over HTTP to ruby-bidder, which writes to Redis">
       <div class="wf-head">
-        <span>trace 4e1a…c02f</span>
-        <span>0 – 42ms</span>
+        <span>trace e904b8a…91e7</span>
+        <span>0 – 5.66ms</span>
       </div>
 
       <div class="wf-row">
         <div class="wf-name">POST /bid<span class="svc">go-bidder</span></div>
         <div class="wf-track">
-          <div class="wf-bar" style="left:0%; width:96%;"></div>
+          <div class="wf-bar" style="left:0%; width:100%;"></div>
         </div>
       </div>
       <div class="wf-row">
         <div class="wf-name">forward_bid_to_ruby<span class="svc">go-bidder</span></div>
         <div class="wf-track">
-          <div class="wf-bar" style="left:10%; width:78%;"></div>
+          <div class="wf-bar" style="left:4%; width:95%;"></div>
         </div>
       </div>
       <div class="wf-row">
         <div class="wf-name">POST /bid<span class="svc">ruby-bidder</span></div>
         <div class="wf-track">
-          <div class="wf-bar hot" style="left:22%; width:58%;"></div>
+          <div class="wf-bar hot" style="left:37%; width:60%;"></div>
         </div>
       </div>
       <div class="wf-row">
         <div class="wf-name">SET bid:id<span class="svc">redis</span></div>
         <div class="wf-track">
-          <div class="wf-bar" style="left:52%; width:14%;"></div>
+          <div class="wf-bar" style="left:75%; width:6%;"></div>
         </div>
       </div>
 
-      <p class="wf-caption">Illustrative. The real Jaeger trace is in “Proof it runs” below.</p>
+      <p class="wf-caption">Simplified from a real trace; the full Jaeger view is in “Proof it runs” below.</p>
     </div>
   </header>
 
@@ -426,11 +404,11 @@
         <path class="edge" d="M130,143 H230"/>
         <path class="edge" d="M350,143 H440"/>
         <path class="edge" d="M505,166 V210"/>
-        <path class="edge" d="M290,120 V86 H700 V86" />
-        <path class="edge" d="M505,120 V95 Q505,86 640,86" />
+        <path class="edge" d="M290,120 V55 H640" />
+        <path class="edge" d="M505,120 V75 H640" />
         <path class="edge" d="M570,233 H640"/>
         <path class="edge" d="M750,233 H780"/>
-        <path class="edge" d="M85,220 V166" />
+        <path class="edge" d="M150,243 H200" />
       </svg>
     </div>
     <p class="diagram-note">Dotted boundary is the cluster. Both services export spans to Jaeger over OTLP; Redis is snapshotted to Cloud Storage every six hours via GKE Workload Identity — no static key anywhere in that path.</p>
@@ -467,7 +445,7 @@
   <section class="span">
     <div class="tick"></div>
     <div class="span-label">what this demonstrates</div>
-    <h2 style="font-size:1.4rem;">From resume line to running code</h2>
+    <h2 style="font-size:1.4rem;">From claim to running code</h2>
 
     <div class="demo-list">
       <div class="demo-row">

@@ -1,10 +1,9 @@
 # BidFlow — one chart, two languages, one platform.
 #
 # services.goBidder and services.rubyBidder are each rendered from the same
-# Deployment/Service/HPA templates via `range` — this is the "modular Helm
-# chart enabling compliant deployments" from the resume bullet: onboarding a
-# third (e.g. Python) service means adding one more entry here, not writing
-# new YAML.
+# Deployment/Service/HPA templates via `range` — a modular Helm chart with
+# compliance guardrails baked in. Onboarding a third (e.g. Python) service
+# means adding one more entry here, not writing new YAML.
 
 imageRegistry: "us-central1-docker.pkg.dev/project-135/bidflow"
 
@@ -92,7 +91,7 @@ redis:
     limits: { cpu: 200m, memory: 256Mi }
   storage: 1Gi
 
-# Phase 2 — distributed tracing
+# Distributed tracing
 tracing:
   enabled: true
   otlpProtocol: "http/protobuf"

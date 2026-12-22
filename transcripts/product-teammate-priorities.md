@@ -1,4 +1,4 @@
-Q : For the bidding microservice, what key priorities (e.g., low-latency for real-time bids, A/B testing variants)? How to integrate simple A/B (e.g., different Redis TTLs for bid expiration)? Keep collaborative and ask questions back.
+Q : For the bidding microservice, what key priorities (e.g., low-latency for real-time bids, A/B testing variants)? How to integrate simple A/B (e.g., different Redis TTLs for bid expiration)?
 
 A: Key priorities for the bidding microservice:
 
